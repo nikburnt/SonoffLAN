@@ -87,9 +87,8 @@ class XEntity(Entity):
         deviceid: str = device["deviceid"]
         params: dict = device["params"]
 
-        connections = (
-            {(CONNECTION_NETWORK_MAC, params["staMac"])} if "staMac" in params else None
-        )
+        mac = params.get("staMac")
+        connections = {(CONNECTION_NETWORK_MAC, mac)} if mac else set()
 
         hw_version = device.get("extra", {}).get("uiid")
         if hw_version is not None:

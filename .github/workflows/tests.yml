@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        homeassistant: ["2026.8.1", "2026.9.3"]
+        homeassistant: ["2026.8.1", "2026.9.3", "2026.12.2"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

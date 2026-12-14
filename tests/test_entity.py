@@ -137,6 +137,21 @@ def test_simple_switch():
     assert rssi.entity_registry_enabled_default is False
 
 
+def test_device_info_without_mac():
+    entity = XEntity(
+        DummyRegistry(),
+        {
+            "deviceid": DEVICEID,
+            "name": "Scene Remote",
+            "extra": {"uiid": 174},
+            "params": {},
+        },
+    )
+
+    assert entity.device_info.get("connections", set()) == set()
+    assert entity.device_info["identifiers"] == {("sonoff", DEVICEID)}
+
+
 def test_available():
     entities = get_entitites(
         {
@@ -1358,7 +1373,11 @@ def test_ns_panel():
     clim = next(e for e in entities if isinstance(e, XClimateNS))
     state = clim.hass.states.get(clim.entity_id)
     assert state.state == "off"
+    unit_attribute = (
+        {"temperature_unit": "°C"} if "temperature_unit" in state.attributes else {}
+    )
     assert state.attributes == {
+        **unit_attribute,
         "hvac_modes": ["off", "cool", "auto"],
         "min_temp": 16,
         "max_temp": 31,
@@ -1386,6 +1405,7 @@ def test_ns_panel():
     assert state.state == "auto"
     # no target temperature
     assert state.attributes == {
+        **unit_attribute,
         "hvac_modes": ["off", "cool", "auto"],
         "min_temp": 16,
         "max_temp": 31,
